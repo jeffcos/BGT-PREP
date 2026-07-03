@@ -17,9 +17,9 @@ export default function PlateRecipeViewer({ recipe, PREP_RECIPES, onClose, onOpe
   };
 
   return (
-    <div className="bg-bg text-txt rounded-3xl shadow-2xl w-full max-w-4xl relative overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="bg-bg text-txt rounded-3xl shadow-2xl w-full max-w-5xl relative overflow-hidden flex flex-col max-h-[95vh]">
       {/* HEADER */}
-      <div className="shrink-0 bg-white px-8 py-6 border-b border-bd flex justify-between items-start z-10 shadow-sm relative">
+      <div className="shrink-0 bg-white px-6 py-4 border-b border-bd flex justify-between items-start z-10 shadow-sm relative">
         <div className="flex-1 pr-12">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-xs font-bold uppercase tracking-widest text-carbon-100 bg-carbon-04 px-2.5 py-1 rounded-md">
@@ -55,34 +55,34 @@ export default function PlateRecipeViewer({ recipe, PREP_RECIPES, onClose, onOpe
       </div>
 
       {/* BODY */}
-      <div className="flex-1 overflow-y-auto p-8 relative">
+      <div className="flex-1 overflow-y-auto p-6 relative">
         {recipe.image && (
-          <div className="w-full h-64 mb-8 rounded-2xl overflow-hidden border border-bd">
+          <div className="w-full h-56 mb-6 rounded-2xl overflow-hidden border border-bd">
             <img src={recipe.image} alt="Reference" className="w-full h-full object-cover" />
           </div>
         )}
 
         {recipe.desc && (
-          <p className="mb-8 text-carbon-200 italic border-l-4 border-carbon-08 pl-4 text-lg">
+          <p className="mb-6 text-carbon-200 italic border-l-4 border-carbon-08 pl-4 text-base">
             {recipe.desc}
           </p>
         )}
 
         {recipe.allergies && (
-          <div className="mb-8 bg-[#FEF2F2] border-2 border-[#FECACA] p-4 rounded-xl">
-            <div className="text-[12px] uppercase font-bold text-[#991B1B] tracking-widest mb-1">Allergies / Dietary</div>
-            <div className="text-lg font-bold text-[#7F1D1D] leading-snug">{recipe.allergies}</div>
+          <div className="mb-6 bg-[#FEF2F2] border-2 border-[#FECACA] p-3 rounded-xl">
+            <div className="text-[11px] uppercase font-bold text-[#991B1B] tracking-widest mb-0.5">Allergies / Dietary</div>
+            <div className="text-base font-bold text-[#7F1D1D] leading-snug">{recipe.allergies}</div>
           </div>
         )}
 
         {recipe.notes && (
-          <div className="mb-8 bg-[#FEF3C7] border-2 border-[#FDE68A] p-4 rounded-xl">
-            <div className="text-[12px] uppercase font-bold text-[#92400E] tracking-widest mb-1">Chef Notes</div>
-            <div className="text-lg font-bold text-[#78350F] leading-snug">{recipe.notes}</div>
+          <div className="mb-6 bg-[#FEF3C7] border-2 border-[#FDE68A] p-3 rounded-xl">
+            <div className="text-[11px] uppercase font-bold text-[#92400E] tracking-widest mb-0.5">Chef Notes</div>
+            <div className="text-base font-bold text-[#78350F] leading-snug">{recipe.notes}</div>
           </div>
         )}
 
-        <div className="bg-white p-6 rounded-2xl border border-bd shadow-sm">
+        <div className="bg-white p-5 rounded-2xl border border-bd shadow-sm">
           <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-4 flex items-center justify-between">
             <span>Components</span>
           </h3>
@@ -94,7 +94,7 @@ export default function PlateRecipeViewer({ recipe, PREP_RECIPES, onClose, onOpe
               return (
                 <div 
                   key={idx} 
-                  className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 rounded-xl border-2 transition-all ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
+                  className={`flex flex-col sm:flex-row items-start sm:items-center gap-3 p-2 rounded-xl border-2 transition-all ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
                 >
                   <div 
                     onClick={() => toggleIngredient(idx)}

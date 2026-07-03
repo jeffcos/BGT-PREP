@@ -46,30 +46,30 @@ export default function RecipeViewer({ recipe, targetQty, onClose, PREP_RECIPES,
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-8 bg-bg flex flex-col md:flex-row gap-8">
+      <div className="flex-1 overflow-y-auto p-6 bg-bg flex flex-col md:flex-row gap-6">
         
         {/* LEFT COLUMN: Metadata & Ingredients */}
-        <div className="w-full md:w-1/3 flex flex-col gap-6 shrink-0">
-          <div className="bg-white p-6 rounded-2xl border border-bd shadow-sm">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-4">Task Details</h3>
+        <div className="w-full md:w-1/3 flex flex-col gap-4 shrink-0">
+          <div className="bg-white p-5 rounded-2xl border border-bd shadow-sm">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-3">Task Details</h3>
 
             {recipe.allergies && (
-              <div className="mb-6 p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA]">
-                <div className="text-[10px] uppercase font-bold text-[#991B1B] tracking-widest mb-1">Allergies</div>
+              <div className="mb-4 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA]">
+                <div className="text-[10px] uppercase font-bold text-[#991B1B] tracking-widest mb-0.5">Allergies</div>
                 <div className="text-sm font-bold text-[#7F1D1D] leading-snug">{recipe.allergies}</div>
               </div>
             )}
 
             {recipe.notes && (
-              <div className="mb-6 p-4 rounded-xl bg-[#FEF3C7] border border-[#FDE68A]">
-                <div className="text-[10px] uppercase font-bold text-[#92400E] tracking-widest mb-1">Chef Notes</div>
+              <div className="mb-4 p-3 rounded-xl bg-[#FEF3C7] border border-[#FDE68A]">
+                <div className="text-[10px] uppercase font-bold text-[#92400E] tracking-widest mb-0.5">Chef Notes</div>
                 <div className="text-sm font-bold text-[#78350F] leading-snug">{recipe.notes}</div>
               </div>
             )}
 
             {recipe.desc && (
-              <div className="mb-6">
-                <div className="text-[10px] uppercase font-bold text-muted tracking-widest mb-1">Description</div>
+              <div className="mb-4">
+                <div className="text-[10px] uppercase font-bold text-muted tracking-widest mb-0.5">Description</div>
                 <div className="text-sm font-medium text-carbon-300 leading-snug">{recipe.desc}</div>
               </div>
             )}
@@ -105,8 +105,8 @@ export default function RecipeViewer({ recipe, targetQty, onClose, PREP_RECIPES,
             )}
           </div>
 
-          <div className="bg-white p-6 rounded-2xl border border-bd shadow-sm">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-4 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl border border-bd shadow-sm">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted mb-3 flex items-center justify-between">
               <span>Ingredients</span>
               <span className="text-[10px] bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 rounded-full">Auto-Scaled</span>
             </h3>
@@ -120,7 +120,7 @@ export default function RecipeViewer({ recipe, targetQty, onClose, PREP_RECIPES,
                 return (
                   <div 
                     key={idx} 
-                    className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 rounded-xl border-2 transition-all ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
+                    className={`flex flex-col sm:flex-row items-start sm:items-center gap-3 p-2 rounded-xl border-2 transition-all ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
                   >
                     <div 
                       onClick={() => toggleIngredient(idx)}
@@ -170,12 +170,12 @@ export default function RecipeViewer({ recipe, targetQty, onClose, PREP_RECIPES,
                 <div 
                   key={idx} 
                   onClick={() => toggleStep(idx)}
-                  className={`flex items-start gap-5 p-5 rounded-2xl border-2 cursor-pointer transition-all select-none ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
+                  className={`flex items-start gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-all select-none ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
                 >
                   <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${checked ? "bg-accent border-accent text-white" : "border-carbon-50 text-transparent"}`}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   </div>
-                  <div className={`text-[19px] leading-snug font-medium pt-1 ${checked ? "text-carbon-100 line-through" : "text-carbon-300"}`}>
+                  <div className={`text-lg leading-snug font-medium pt-1 ${checked ? "text-carbon-100 line-through" : "text-carbon-300"}`}>
                     {step}
                   </div>
                 </div>
