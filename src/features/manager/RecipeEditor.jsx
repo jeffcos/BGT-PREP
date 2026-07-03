@@ -63,9 +63,21 @@ export function RecipeEditor({ recipeKey, recipe, ING, PREP_RECIPES, onSave, onD
 
         <div className="text-[13px] font-bold mb-2.5 text-carbon-300">Ingredients <span className="text-[11px] font-normal text-muted">— amounts per 1 serving</span></div>
         <div className="grid grid-cols-[2fr_1fr_100px_40px] gap-2 mb-2 text-[10px] font-extrabold text-muted uppercase tracking-widest px-2"><span>Ingredient</span><span>Amount</span><span>Unit Type</span><span /></div>
-        {ings.map((ing, i) => (
+        {ings.map((ing, i) => {
+          const isSubRecipe = Object.values(PREP_RECIPES || {}).some(r => r.name?.toLowerCase() === ing.name?.toLowerCase());
+          const isRawIng = Object.keys(ING || {}).some(k => k.toLowerCase() === ing.name?.toLowerCase());
+          const notFound = ing.name && !isSubRecipe && !isRawIng;
+          
+          return (
           <div key={i} className="grid grid-cols-[2fr_1fr_100px_40px] gap-2 mb-2 items-center">
-            <input list={`il-${i}`} className="w-full box-border px-2 py-1.5 rounded-xl border border-bd bg-white text-xs outline-none focus:border-accent transition-colors" placeholder="Ingredient name…" value={ing.name} onChange={e => updIng(i, "name", e.target.value)} disabled={!canEdit}/>
+            <div className="relative flex items-center">
+              <input list={`il-${i}`} className={`w-full box-border pl-8 pr-2 py-1.5 rounded-xl border ${notFound ? 'border-red-400 bg-red-50' : 'border-bd bg-white'} text-xs outline-none focus:border-accent transition-colors`} placeholder="Ingredient name…" value={ing.name} onChange={e => updIng(i, "name", e.target.value)} disabled={!canEdit}/>
+              <div className="absolute left-2.5 flex items-center justify-center pointer-events-none">
+                {isSubRecipe && <div title="Sub-Recipe" className="w-4 h-4 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>}
+                {isRawIng && !isSubRecipe && <div title="Raw Ingredient" className="w-4 h-4 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg></div>}
+                {notFound && <div title="Not in system" className="w-4 h-4 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>}
+              </div>
+            </div>
             <datalist id={`il-${i}`}>{ingNames.map(n => <option key={n} value={n} />)}</datalist>
             <input className="w-full box-border px-2 py-1.5 rounded-xl border border-bd bg-white text-xs text-center outline-none focus:border-accent transition-colors" type="number" min="0" step="0.1" value={ing[ing.type] || ""} onChange={e => updIng(i, ing.type, e.target.value)} disabled={!canEdit}/>
             <div className={`flex bg-bg rounded-lg p-1 border border-bd ${!canEdit ? 'opacity-50 pointer-events-none' : ''}`}>
@@ -74,7 +86,7 @@ export function RecipeEditor({ recipeKey, recipe, ING, PREP_RECIPES, onSave, onD
             </div>
             {canEdit && <button className="w-7 h-7 rounded-full border-none bg-transparent text-muted cursor-pointer font-bold text-lg hover:bg-red hover:text-white transition-colors flex items-center justify-center mx-auto" onClick={() => delIng(i)}>×</button>}
           </div>
-        ))}
+        )})}
         {canEdit && <button className="w-full border-2 border-dashed border-bd rounded-xl py-3 mt-2 mb-6 bg-transparent text-carbon-100 font-bold text-[13px] cursor-pointer hover:border-carbon-100 hover:text-carbon-300 transition-colors" onClick={addIng}>+ Add Ingredient</button>}
         <div className="flex gap-3 justify-end pt-5 border-t border-carbon-08">
           {canEdit && onDelete && <button className="bg-red-bg border border-red text-red px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer hover:bg-red hover:text-white transition-colors" onClick={() => {
