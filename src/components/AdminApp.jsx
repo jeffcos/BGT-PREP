@@ -20,7 +20,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { calcPrepList } from "../utils/calc";
 
-export default function StaffApp() {
+export default function AdminApp({ onForceCookView }) {
   const {
     activeEvents: events,
     ops,
@@ -209,6 +209,12 @@ export default function StaffApp() {
                     <div className="font-semibold text-txt text-[13px]">{userName || "User"}</div>
                   </div>
                   <div className="h-px bg-bd my-1" />
+                  {onForceCookView && (
+                    <button className="flex items-center gap-2 w-full py-2.5 px-3.5 text-[13px] font-medium text-carbon-200 hover:bg-black/5 transition-colors" onClick={() => { setShowUserMenu(false); onForceCookView(); }}>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      Preview Cook App
+                    </button>
+                  )}
                   <button className="flex items-center gap-2 w-full py-2.5 px-3.5 text-[13px] font-medium text-red hover:bg-red-bg transition-colors" onClick={() => { setShowUserMenu(false); signOut(auth); }}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                     Sign out
