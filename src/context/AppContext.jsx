@@ -4,6 +4,7 @@ import { doc, getDoc, setDoc, collection, onSnapshot, query, where } from "fireb
 import { auth, db } from '../firebase';
 import { BASE_ING } from '../data/ingredients';
 import { BASE_RECIPES } from '../data/recipes';
+import { PREP_RECIPES as BASE_PREP_RECIPES } from '../data/prepRecipes';
 import { makeOps } from '../utils/ops';
 
 const AppContext = createContext();
@@ -11,7 +12,7 @@ const AppContext = createContext();
 export function AppProvider({ children }) {
   const [user, setUser] = useState(undefined);
   const [userProfile, setUserProfile] = useState(null);
-  const [devData, setDevData] = useState({ customRecipes: {}, customIngredients: {} });
+  const [devData, setDevData] = useState({ customRecipes: {}, customIngredients: {}, customPrepRecipes: {} });
   const [activeEvents, setActiveEvents] = useState([]);
   
   const userRef = useRef(null);
@@ -48,7 +49,7 @@ export function AppProvider({ children }) {
     if (!user) return;
     const q = query(collection(db, "events"), where("archived", "==", false));
     const unsub = onSnapshot(q, snap => {
-      setActiveEvents(snap.docs.map(d => d.data()));
+      setActiveEvents(snap.docs.map(d => d.data()).filter(ev => !ev.deleted));
     });
     return unsub;
   }, [user]);
@@ -60,7 +61,7 @@ export function AppProvider({ children }) {
       if (snap.exists()) {
         setDevData(snap.data());
       } else {
-        setDoc(doc(db, "config", "restaurantData"), { customRecipes: {}, customIngredients: {} });
+        setDoc(doc(db, "config", "restaurantData"), { customRecipes: {}, customIngredients: {}, customPrepRecipes: {} });
       }
     });
     return unsub;
@@ -74,8 +75,36 @@ export function AppProvider({ children }) {
     });
   }, []);
 
-  const ING = useMemo(() => ({ ...BASE_ING, ...(devData.customIngredients || {}) }), [devData]);
-  const RECIPES = useMemo(() => ({ ...BASE_RECIPES, ...(devData.customRecipes || {}) }), [devData]);
+  const PREP_RECIPES = useMemo(() => {
+    const merged = { ...BASE_PREP_RECIPES, ...(devData.customPrepRecipes || {}) };
+    (devData.deletedPrepRecipes || []).forEach(k => delete merged[k]);
+    return merged;
+  }, [devData]);
+
+  const RECIPES = useMemo(() => {
+    const merged = { ...BASE_RECIPES, ...(devData.customRecipes || {}) };
+    (devData.deletedRecipes || []).forEach(k => delete merged[k]);
+    return merged;
+  }, [devData]);
+  
+  const ING = useMemo(() => {
+    const merged = { ...BASE_ING, ...(devData.customIngredients || {}) };
+    (devData.deletedIngredients || []).forEach(k => delete merged[k]);
+    // Auto-inject prep recipes as ingredients
+    Object.keys(PREP_RECIPES).forEach(prName => {
+      if (!merged[prName]) {
+        const pr = PREP_RECIPES[prName];
+        merged[prName] = {
+          unit: pr.yield?.unit || "ea",
+          container: "Batch",
+          group: "PREP",
+          opU: 1,
+          notes: "Auto-linked from Prep Recipes"
+        };
+      }
+    });
+    return merged;
+  }, [devData, PREP_RECIPES]);
 
   const role = userProfile?.role || "staff";
   const isOwner = role === "owner";
@@ -92,6 +121,7 @@ export function AppProvider({ children }) {
     mutDev,
     ING,
     RECIPES,
+    PREP_RECIPES,
     role,
     isOwner,
     isMgr,

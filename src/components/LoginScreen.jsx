@@ -72,8 +72,8 @@ export default function LoginScreen(){
         {/* Card */}
         <div style={{background:"#fff",borderRadius:14,padding:"32px 28px",boxShadow:"0 4px 24px rgba(43,24,16,.10)"}}>
           <div style={{textAlign: "center"}}>
-            <div style={{fontSize:18,fontWeight:700,color:"var(--carbon-300)",marginBottom:4}}>{mode==="login"?"Sign in":"Reset Password"}</div>
-            <div style={{fontSize:13,color:"var(--carbon-50)",marginBottom:24}}>{mode==="login"?"Use the credentials your manager set up for you.":"Enter your email to receive a reset link."}</div>
+            <div style={{fontSize:18,fontWeight:700,color:"var(--carbon-300)",marginBottom: mode === "forgot" ? 4 : 24}}>{mode==="login"?"Sign in":"Reset Password"}</div>
+            {mode==="forgot" && <div style={{fontSize:13,color:"var(--carbon-50)",marginBottom:24}}>Enter your email to receive a reset link.</div>}
           </div>
 
           {msg&&(
@@ -84,24 +84,25 @@ export default function LoginScreen(){
 
           {mode==="login" ? (
             <form onSubmit={handleLogin}>
-              <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              <div style={{display:"flex",flexDirection:"column",gap:14,textAlign:"center",padding:"24px",border:"1px solid var(--carbon-12)",borderRadius:"12px",background:"#fafafa",marginBottom:20}}>
                 <div>
                   <label style={{fontSize:10,fontWeight:700,letterSpacing:".12em",textTransform:"uppercase",color:"var(--carbon-50)",display:"block",marginBottom:5}}>Email</label>
                   <input
                     className="finput"
                     type="email" value={email} onChange={e=>setEmail(e.target.value)}
                     placeholder="you@bordergrill.com" required autoFocus
+                    style={{textAlign: "center"}}
                   />
                 </div>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:5}}>
+                  <div style={{display:"flex",flexDirection:"column",alignItems:"center",marginBottom:5,gap:4}}>
                     <label style={{fontSize:10,fontWeight:700,letterSpacing:".12em",textTransform:"uppercase",color:"var(--carbon-50)"}}>Password</label>
-                    <button type="button" onClick={()=>{setMode("forgot");setError("");setMsg("");}} style={{background:"none",border:"none",color:"var(--color-clay-500)",fontSize:11,fontWeight:700,cursor:"pointer",padding:0}}>Forgot?</button>
                   </div>
                   <input
                     className="finput"
                     type="password" value={password} onChange={e=>setPassword(e.target.value)}
                     placeholder="••••••••" required
+                    style={{textAlign: "center"}}
                   />
                 </div>
               </div>
@@ -114,20 +115,25 @@ export default function LoginScreen(){
 
               <button
                 type="submit" disabled={loading||!email||!password}
-                style={{width:"100%",marginTop:20,padding:"12px",background:"var(--color-clay-500)",color:"#fff",border:"none",borderRadius:8,fontSize:14,fontWeight:700,cursor:loading?"wait":"pointer",opacity:(loading||!email||!password)?0.4:1,transition:"opacity .15s"}}
+                style={{width:"100%",padding:"12px",background:"var(--color-clay-500)",color:"#fff",border:"none",borderRadius:8,fontSize:14,fontWeight:700,cursor:loading?"wait":"pointer",opacity:(loading||!email||!password)?0.4:1,transition:"opacity .15s"}}
               >
                 {loading?"Signing in…":"Sign In"}
               </button>
+              
+              <div style={{textAlign: "center", marginTop: 16}}>
+                <button type="button" onClick={()=>{setMode("forgot");setError("");setMsg("");}} style={{background:"none",border:"none",color:"var(--color-clay-500)",fontSize:12,fontWeight:700,cursor:"pointer",padding:0}}>Forgot password?</button>
+              </div>
             </form>
           ) : (
             <form onSubmit={handleReset}>
-              <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              <div style={{display:"flex",flexDirection:"column",gap:14,textAlign:"center",padding:"24px",border:"1px solid var(--carbon-12)",borderRadius:"12px",background:"#fafafa",marginBottom:20}}>
                 <div>
                   <label style={{fontSize:10,fontWeight:700,letterSpacing:".12em",textTransform:"uppercase",color:"var(--carbon-50)",display:"block",marginBottom:5}}>Email</label>
                   <input
                     className="finput"
                     type="email" value={email} onChange={e=>setEmail(e.target.value)}
                     placeholder="you@bordergrill.com" required autoFocus
+                    style={{textAlign: "center"}}
                   />
                 </div>
               </div>
@@ -155,9 +161,6 @@ export default function LoginScreen(){
           )}
         </div>
 
-        <div style={{textAlign:"center",marginTop:20,fontSize:12,color:"var(--carbon-50)"}}>
-          Need access? Contact your manager.
-        </div>
       </div>
     </div>
   );

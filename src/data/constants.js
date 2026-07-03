@@ -11,8 +11,9 @@ export const GROUPS = {
   BEER:       { label:"Beer",               color:"#B38B18" },
   WINE:       { label:"Wine",               color:"#923650" },
   BEV:        { label:"Other Beverages",    color:"#1F7A6E" },
+  PREP:       { label:"Prep Recipes",       color:"#475569" },
 };
-export const GROUP_ORDER = ["PROTEINS","TORTILLAS","SALSAS","VEGETABLES","DAIRY","GRAINS","SPECIALTY","LIQ","BEER","WINE","BEV"];
+export const GROUP_ORDER = ["PREP","PROTEINS","TORTILLAS","SALSAS","VEGETABLES","DAIRY","GRAINS","SPECIALTY","LIQ","BEER","WINE","BEV"];
 
 export const STICKER={
   orange:{bar:"#E09A78",dot:"#C47652",soft:"#FBF0EA",ink:"#7A4530"},

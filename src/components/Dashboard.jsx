@@ -2,12 +2,19 @@ import { useState, useEffect, useRef } from "react";
 import { STICKER, getSticker, getStickerKey } from "../data/constants";
 import { EmptyStateWrapper, EmptySearchIllustration } from "./EmptyStateVisuals";
 import { CardMenu } from "../features/dashboard/CardMenu";
+import { useAppContext } from "../context/AppContext";
 
-export default function Dashboard({ events, onSelect, onNew, onDuplicate, onArchive, onPrint, onDelete, userName, isOwner, compact = false }) {
+import { PREP_RECIPES } from "../data/prepRecipes";
+import { buildChefPromptPayload, CHEF_SYSTEM_PROMPT } from "../utils/aiPrompt";
+import { generateMorningBriefing } from "../services/claude";
+
+export default function Dashboard({ events, onSelect, onOpenMasterPrep, onNew, onDuplicate, onArchive, onPrint, onDelete, userName, isOwner, canEdit = true, compact = false }) {
+  const { mutDev } = useAppContext();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [weather, setWeather] = useState(null);
   const [viewDate, setViewDate] = useState(new Date());
+  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     const WMO = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Foggy", 48: "Foggy", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm" };
@@ -174,14 +181,22 @@ export default function Dashboard({ events, onSelect, onNew, onDuplicate, onArch
               </>
             )}
           </div>
-          <button className="bg-accent text-white border-none py-3 px-6 text-sm font-semibold rounded-xl cursor-pointer transition-colors hover:bg-accent-dk" onClick={onNew}>
-            + New Event
-          </button>
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {canEdit && (
+              <button 
+                className="flex items-center justify-center gap-2 bg-accent text-white font-bold px-6 py-3 rounded-xl border-none shadow-[0_2px_10px_rgba(201,84,30,.2)] hover:bg-carbon-300 hover:shadow-[0_4px_12px_rgba(0,0,0,.15)] transition-all flex-1 sm:flex-none"
+                onClick={onNew}
+              >
+                + Add Event
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* KPI ROW */}
-      <div className="grid grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
         {(() => {
           const todayStr = today.toISOString().split("T")[0];
           const todayEvs = activeEvents.filter(ev => ev.date === todayStr);
@@ -206,10 +221,10 @@ export default function Dashboard({ events, onSelect, onNew, onDuplicate, onArch
       {/* MAIN PANELS */}
       {/* TOP ROW: Up Next, Weekly Graph, Mini Calendar */}
       <div className="w-full overflow-x-auto no-scrollbar mb-6">
-        <div className={`grid gap-6 ${nextEvent && !compact ? "grid-cols-[1fr_280px] min-w-[720px]" : "grid-cols-1"}`}>
+        <div className={`grid gap-6 ${!compact ? "grid-cols-[1fr_280px] min-w-[720px]" : "grid-cols-1"}`}>
 
           {/* Up Next featured card (Horizontal) */}
-          {nextEvent && (() => {
+          {nextEvent ? (() => {
             const stk = getSticker(nextEvent);
             const pct = Math.round((nextPrepped / Math.max(nextTotal, 1)) * 100);
             const evDate = new Date(nextEvent.date + "T00:00:00");
@@ -257,7 +272,13 @@ export default function Dashboard({ events, onSelect, onNew, onDuplicate, onArch
                 </div>
               </div>
             );
-          })()}
+          })() : (
+            <div className="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border border-dashed border-bd bg-white/50 text-carbon-50 h-full">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <div className="text-sm font-bold uppercase tracking-wider">No upcoming events</div>
+              <div className="text-xs">You're all caught up!</div>
+            </div>
+          )}
 
           {/* Mini Calendar Widget */}
           {!compact && <div className="bg-card rounded-2xl p-4 shadow-custom border border-bd flex flex-col justify-center">
@@ -386,7 +407,7 @@ export default function Dashboard({ events, onSelect, onNew, onDuplicate, onArch
                           onDuplicate={() => onDuplicate(ev.id)}
                           onArchive={() => onArchive(ev.id)}
                           onPrint={() => onPrint(ev.id)}
-                          onDelete={() => { if (confirm("Delete this event? This cannot be undone.")) onDelete(ev.id); }}
+                          onDelete={() => onDelete(ev.id)}
                         />
                       </div>
                     </div>

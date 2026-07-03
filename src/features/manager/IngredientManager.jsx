@@ -2,15 +2,19 @@ import React, { useState } from "react";
 import { GROUPS, GROUP_ORDER } from "../../data/constants";
 import { getIngredientImpact } from "./utils";
 
-export function IngredientManager({ ING, customKeys, onSave, onUpdate, onDelete, isOwner, RECIPES }) {
+export function IngredientManager({ ING, customKeys, onSave, onUpdate, onDelete, isOwner, RECIPES, canEdit = true }) {
   const [filter, setFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [editingName, setEditingName] = useState(null);
   const [form, setForm] = useState({ name: "", unit: "qt", opU: 32, group: "SALSAS", container: "", notes: "" });
   const [editForm, setEditForm] = useState({});
   const sf = (k, v) => setForm(p => ({ ...p, [k]: v }));
 
-  const filtered = Object.entries(ING).filter(([, cfg]) => filter === "ALL" || cfg.group === filter);
+  const filtered = Object.entries(ING).filter(([name, cfg]) => 
+    (filter === "ALL" || cfg.group === filter) &&
+    (searchQuery === "" || name.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
 
   const handleSave = () => {
     if (!form.name) return;
@@ -32,13 +36,23 @@ export function IngredientManager({ ING, customKeys, onSave, onUpdate, onDelete,
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <div><div className="text-3xl font-extrabold text-carbon-300 leading-tight mb-2">Ingredient Library</div><div className="text-sm font-semibold text-carbon-50 mb-10">{Object.keys(ING).length} ingredients</div></div>
-        <button className="bg-accent text-white border-none px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer hover:bg-carbon-300 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed" onClick={() => setAdding(true)}>+ Add Ingredient</button>
+        <div><div className="text-3xl font-extrabold text-carbon-300 leading-tight mb-2">Component Library</div><div className="text-sm font-semibold text-carbon-50 mb-10">{Object.keys(ING).length} components</div></div>
+        {canEdit && <button className="bg-accent text-white border-none px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer hover:bg-carbon-300 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed" onClick={() => setAdding(true)}>+ Add Component</button>}
+      </div>
+
+      <div className="mb-6">
+        <input 
+          type="text" 
+          placeholder="Search components..." 
+          className="w-full max-w-sm px-4 py-3 rounded-xl border border-bd text-sm focus:outline-none focus:border-accent"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+        />
       </div>
 
       {adding && (
         <div className="bg-white border border-bd rounded-2xl p-6 shadow-sm mb-6">
-          <div className="text-base font-bold text-carbon-300 mb-4">New Ingredient</div>
+          <div className="text-base font-bold text-carbon-300 mb-4">New Component</div>
           <div className="grid grid-cols-[1fr_1fr] gap-4 mb-6">
             <div className="flex flex-col gap-1.5 col-span-full"><label className="text-[10px] font-bold text-muted uppercase tracking-widest">Name *</label><input className="w-full box-border px-3.5 py-2.5 rounded-xl border border-bd bg-white text-[13px] outline-none focus:border-accent transition-colors" placeholder="e.g. Habanero Salsa" value={form.name} onChange={e => sf("name", e.target.value)} /></div>
             <div className="flex flex-col gap-1.5"><label className="text-[10px] font-bold text-muted uppercase tracking-widest">Display Unit</label><input className="w-full box-border px-3.5 py-2.5 rounded-xl border border-bd bg-white text-[13px] outline-none focus:border-accent transition-colors" placeholder="qt, pt, lbs, ea…" value={form.unit} onChange={e => sf("unit", e.target.value)} /></div>
@@ -49,7 +63,7 @@ export function IngredientManager({ ING, customKeys, onSave, onUpdate, onDelete,
           </div>
           <div className="flex gap-3 justify-end pt-5 border-t border-carbon-08">
             <button className="bg-white border border-[#D4CCC2] text-carbon-300 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer hover:bg-black/5 transition-colors" onClick={() => setAdding(false)}>Cancel</button>
-            <button className="bg-carbon-300 text-white border-none px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={!form.name}>Save Ingredient</button>
+            <button className="bg-carbon-300 text-white border-none px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={!form.name}>Save Component</button>
           </div>
         </div>
       )}
@@ -91,12 +105,12 @@ export function IngredientManager({ ING, customKeys, onSave, onUpdate, onDelete,
                       <td className="py-3 px-4 border-b border-carbon-08 text-carbon-100">{cfg.container || "—"}</td>
                       <td className="py-3 px-4 border-b border-carbon-08 text-[11px] text-carbon-100">{cfg.notes || "—"}</td>
                       <td className="py-3 px-4 border-b border-carbon-08"><div className="flex gap-1">
-                        {custom && <button className="bg-white border border-[#D4CCC2] text-carbon-300 px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer hover:bg-black/5 transition-colors" onClick={() => startEdit(name, cfg)}>Edit</button>}
-                        {!custom && <button className="bg-white border border-[#D4CCC2] text-carbon-300 px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer hover:bg-black/5 transition-colors" onClick={() => startEdit(name, cfg)} title="Edit built-in ingredient">Edit</button>}
-                        {isOwner && <button className="bg-red-bg border border-red text-red px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer hover:bg-red hover:text-white transition-colors" onClick={() => {
+                        {canEdit && custom && <button className="bg-white border border-[#D4CCC2] text-carbon-300 px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer hover:bg-black/5 transition-colors" onClick={() => startEdit(name, cfg)}>Edit</button>}
+                        {canEdit && !custom && <button className="bg-white border border-[#D4CCC2] text-carbon-300 px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer hover:bg-black/5 transition-colors" onClick={() => startEdit(name, cfg)} title="Edit built-in component">Edit</button>}
+                        {canEdit && isOwner && <button className="bg-red-bg border border-red text-red px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer hover:bg-red hover:text-white transition-colors" onClick={() => {
                           const affected = getIngredientImpact(name, RECIPES);
                           const msg = affected.length > 0
-                            ? `"${name}" is used in ${affected.length} recipe${affected.length !== 1 ? "s" : ""}:\n${affected.slice(0, 5).join(", ")}${affected.length > 5 ? ` and ${affected.length - 5} more` : ""}\n\nDeleting this ingredient will remove it from those recipes. Continue?`
+                            ? `"${name}" is used in ${affected.length} recipe${affected.length !== 1 ? "s" : ""}:\n${affected.slice(0, 5).join(", ")}${affected.length > 5 ? ` and ${affected.length - 5} more` : ""}\n\nDeleting this component will remove it from those recipes. Continue?`
                             : `Delete "${name}"? This cannot be undone.`;
                           if (confirm(msg)) onDelete(name);
                         }}>Delete</button>}

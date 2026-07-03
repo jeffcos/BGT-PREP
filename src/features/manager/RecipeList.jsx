@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { RECIPE_CATS, RCAT_COLORS } from "../../data/constants";
 import { getRecipeImpact } from "./utils";
 
-export function RecipeList({ RECIPES, customKeys, onEdit, onNew, onDelete, isOwner, events }) {
+export function RecipeList({ RECIPES, customKeys, onEdit, onNew, onDelete, isOwner, events, canEdit = true }) {
   const [filter, setFilter] = useState("ALL");
   const cats = ["ALL", ...RECIPE_CATS];
   const filtered = Object.entries(RECIPES).filter(([, r]) => filter === "ALL" || r.cat === filter);
@@ -10,8 +10,8 @@ export function RecipeList({ RECIPES, customKeys, onEdit, onNew, onDelete, isOwn
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <div><div className="text-3xl font-extrabold text-carbon-300 leading-tight mb-2">Recipe Manager</div><div className="text-sm font-semibold text-carbon-50 mb-10">{Object.keys(RECIPES).length} recipes</div></div>
-        <button className="bg-accent text-white border-none px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer hover:bg-carbon-300 shadow-sm transition-colors" onClick={onNew}>+ Add New Recipe</button>
+        <div><div className="text-3xl font-extrabold text-carbon-300 leading-tight mb-2">Plate Recipe Manager</div><div className="text-sm font-semibold text-carbon-50 mb-10">{Object.keys(RECIPES).length} plate recipes</div></div>
+        {canEdit && onNew && <button className="bg-accent text-white border-none px-4 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer hover:bg-carbon-300 shadow-sm transition-colors" onClick={onNew}>+ Add New Plate Recipe</button>}
       </div>
       <div className="flex gap-1.5 flex-wrap mb-4">
         {cats.map(c => <button key={c} onClick={() => setFilter(c)} className={`px-3 py-1 rounded-full border-none cursor-pointer text-[11px] font-bold transition-all ${filter === c ? "text-white" : "bg-bg text-carbon-100 hover:bg-carbon-08"}`} style={filter === c ? { background: RCAT_COLORS[c] || "#334155" } : {}}>{c}</button>)}

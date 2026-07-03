@@ -11,7 +11,8 @@ import { EventForm } from "./EventForm";
 import StepRail from "./StepRail";
 import ReviewScreen from "./ReviewScreen";
 import PastEvents from "./PastEvents";
-import { RecipeList, RecipeEditor, IngredientManager, GuideView, RecycleBinView } from "../features/manager/index";
+import MasterPrepSheet from "./MasterPrepSheet";
+import { RecipeList, RecipeEditor, IngredientManager, GuideView, RecycleBinView, PrepRecipeList, PrepRecipeEditor } from "../features/manager/index";
 import UserManagement from "./UserManagement";
 import AuditLog from "./AuditLog";
 import { PrintModal, EditEventModal } from "./modals";
@@ -25,13 +26,17 @@ export default function StaffApp() {
     ops,
     ING,
     RECIPES,
+    PREP_RECIPES,
     userName,
     isOwner,
     isMgr,
+    role,
     devData,
     mutDev,
     currentUserId
   } = useAppContext();
+
+  const canEdit = isMgr || isOwner;
 
   const [view, setView] = useState("dashboard");
   const [activeId, setActiveId] = useState(null);
@@ -42,6 +47,7 @@ export default function StaffApp() {
   const [printMode, setPrintMode] = useState(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState(null);
+  const [editingPrepRecipe, setEditingPrepRecipe] = useState(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const userMenuRef = useRef(null);
 
@@ -61,10 +67,13 @@ export default function StaffApp() {
   }, [view]);
 
   const saveRecipe = (key, recipe) => { mutDev(p => ({ ...p, customRecipes: { ...p.customRecipes, [key]: recipe } })); setEditingRecipe(null); };
-  const deleteRecipe = key => { mutDev(p => { const cr = { ...p.customRecipes }; delete cr[key]; return { ...p, customRecipes: cr }; }); };
+  const deleteRecipe = key => { mutDev(p => { const cr = { ...p.customRecipes }; delete cr[key]; const del = [...(p.deletedRecipes || [])]; if (!del.includes(key)) del.push(key); return { ...p, customRecipes: cr, deletedRecipes: del }; }); };
+  const savePrepRecipe = (key, recipe) => { mutDev(p => ({ ...p, customPrepRecipes: { ...p.customPrepRecipes, [key]: recipe } })); setEditingPrepRecipe(null); };
+  const bulkSavePrepRecipes = (recipesMap) => { mutDev(p => ({ ...p, customPrepRecipes: { ...p.customPrepRecipes, ...recipesMap } })); };
+  const deletePrepRecipe = key => { mutDev(p => { const cpr = { ...p.customPrepRecipes }; delete cpr[key]; const del = [...(p.deletedPrepRecipes || [])]; if (!del.includes(key)) del.push(key); return { ...p, customPrepRecipes: cpr, deletedPrepRecipes: del }; }); };
   const saveIngredient = (name, cfg) => mutDev(p => ({ ...p, customIngredients: { ...p.customIngredients, [name]: cfg } }));
   const updateIngredient = (oldName, newName, cfg) => { mutDev(p => { const ci = { ...p.customIngredients }; if (oldName !== newName) delete ci[oldName]; ci[newName] = cfg; return { ...p, customIngredients: ci }; }); };
-  const deleteIngredient = name => { mutDev(p => { const ci = { ...p.customIngredients }; delete ci[name]; return { ...p, customIngredients: ci }; }); };
+  const deleteIngredient = name => { mutDev(p => { const ci = { ...p.customIngredients }; delete ci[name]; const del = [...(p.deletedIngredients || [])]; if (!del.includes(name)) del.push(name); return { ...p, customIngredients: ci, deletedIngredients: del }; }); };
 
   useEffect(() => {
     if (!showUserMenu) return;
@@ -81,7 +90,7 @@ export default function StaffApp() {
     setActiveId(id);
     const ev = events.find(e => e.id === id);
     if (ev?.draft && ev?.menuSelections?.length > 0) {
-      const ci = calcPrepList(ev.menuSelections, ING, RECIPES);
+      const ci = calcPrepList(ev.menuSelections, ING, RECIPES, PREP_RECIPES);
       setPendingSelections(ev.menuSelections);
       setPendingCalcItems(ci);
       setView("review");
@@ -125,25 +134,27 @@ export default function StaffApp() {
             const sidebarItems = [];
             sidebarItems.push({ type: "header", l: "Operations" });
             sidebarItems.push({ v: "dashboard", l: "Dashboard", icon: "dashboard" });
+            sidebarItems.push({ v: "master_prep", l: "Master Prep", icon: "sheet" });
             sidebarItems.push({ v: "calendar", l: "Calendar", icon: "calendar" });
             if (view === "sheet" || view === "menu" || view === "review") {
               sidebarItems.push({ v: "sheet", l: "Prep Sheet", icon: "sheet" });
-              sidebarItems.push({ v: "menu", l: "Menu Builder", icon: "menu" });
+              if (canEdit) sidebarItems.push({ v: "menu", l: "Menu Builder", icon: "menu" });
             } else {
-              sidebarItems.push({ v: "past", l: "Past Events", icon: "past" });
+              if (canEdit) sidebarItems.push({ v: "past", l: "Past Events", icon: "past" });
             }
-            if (isMgr) {
-              sidebarItems.push({ type: "header", l: "Database" });
-              sidebarItems.push({ v: "recipes", l: "Recipes", icon: "recipes" });
-              sidebarItems.push({ v: "ingredients", l: "Ingredients", icon: "ingredients" });
-              sidebarItems.push({ v: "guide", l: "Guide", icon: "guide" });
+            
+            sidebarItems.push({ type: "header", l: "Database" });
+            if (canEdit) sidebarItems.push({ v: "recipes", l: "Plate Recipes", icon: "recipes" });
+            if (canEdit) sidebarItems.push({ v: "ingredients", l: "Components", icon: "ingredients" });
+            sidebarItems.push({ v: "prep_recipes", l: "Prep Recipes", icon: "recipes" });
+            if (canEdit) sidebarItems.push({ v: "guide", l: "Guide", icon: "guide" });
+            
               if (isOwner) {
                 sidebarItems.push({ type: "header", l: "Admin" });
                 sidebarItems.push({ v: "team", l: "Team", icon: "team" });
                 sidebarItems.push({ v: "audit", l: "Audit Log", icon: "audit" });
                 sidebarItems.push({ v: "recycle", l: "Recycle Bin", icon: "recycle" });
               }
-            }
             return sidebarItems.map((item, idx) => {
               if (item.type === "header") {
                 if (sidebarCollapsed) return <div key={`hdr-${idx}`} className="h-px bg-bd mx-1 my-2 opacity-50" />;
@@ -160,7 +171,7 @@ export default function StaffApp() {
                   title={sidebarCollapsed ? l : undefined}
                   className={`border-none py-3 rounded-xl text-[14px] font-bold cursor-pointer transition-all duration-200 flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-3 text-left'} ${view === v ? "bg-[#B45F43] text-white shadow-custom" : "bg-transparent text-carbon-200 hover:bg-black/5 hover:text-carbon-300"}`}
                   style={{ opacity: stub ? 0.5 : 1 }}
-                  onClick={() => { if (!stub) { setEditingRecipe(null); setView(v); } }}
+                  onClick={() => { if (!stub) { setEditingRecipe(null); setEditingPrepRecipe(null); setView(v); } }}
                 >
                   <span className={`${sidebarCollapsed ? '' : 'mr-3.5'} w-5 h-5 inline-flex items-center justify-center shrink-0`}><SidebarIcon name={icon} /></span>
                   {!sidebarCollapsed && l}
@@ -213,15 +224,20 @@ export default function StaffApp() {
 
         {view === "dashboard" && (
           <Dashboard
-            events={events} userName={userName} isOwner={isOwner}
+            events={events} userName={userName} isOwner={isOwner} canEdit={canEdit}
             compact={sidebarCollapsed}
             onSelect={goToSheet}
-            onNew={() => setView("create")}
-            onDuplicate={handleDuplicate}
-            onArchive={id => ops.archiveEvent(id, events)}
+            onOpenMasterPrep={() => setView("master_prep")}
+            onNew={canEdit ? () => setView("create") : null}
+            onDuplicate={canEdit ? handleDuplicate : null}
+            onArchive={canEdit ? id => ops.archiveEvent(id, events) : null}
             onPrint={id => { setActiveId(id); setView("sheet"); setTimeout(() => setShowPrintModal(true), 100); }}
-            onDelete={id => { if (events.find(e => e.id === id)) handleDelete(id); }}
+            onDelete={canEdit ? id => { if (events.find(e => e.id === id)) handleDelete(id); } : null}
           />
+        )}
+
+        {view === "master_prep" && (
+          <MasterPrepSheet events={events} PREP_RECIPES={PREP_RECIPES} ops={ops} canEdit={canEdit} />
         )}
 
         {view === "create" && (
@@ -252,15 +268,15 @@ export default function StaffApp() {
         )}
 
         {view === "sheet" && active && (
-          <PrepSheet event={active} ING={ING} RECIPES={RECIPES}
-            onUpdate={p => ops.updateEvent(active.id, p, active.name)}
+          <PrepSheet event={active} ING={ING} RECIPES={RECIPES} canEdit={canEdit}
+            onUpdate={canEdit ? p => ops.updateEvent(active.id, p, active.name) : null}
             onUpdateItem={(iid, p) => ops.updateItem(active.id, iid, p, events)}
-            onRemoveItem={iid => ops.removeItem(active.id, iid, events)}
-            onAddItems={items => ops.addItems(active.id, items, events)}
-            onEdit={() => setShowEditModal(true)}
-            onEditMenu={() => setView("menu")}
+            onRemoveItem={canEdit ? iid => ops.removeItem(active.id, iid, events) : null}
+            onAddItems={canEdit ? items => ops.addItems(active.id, items, events) : null}
+            onEdit={canEdit ? () => setShowEditModal(true) : null}
+            onEditMenu={canEdit ? () => setView("menu") : null}
             onPrint={() => setShowPrintModal(true)}
-            onDelete={() => { if (confirm("Delete this event?")) handleDelete(active.id); }}
+            onDelete={canEdit ? () => { if (confirm("Delete this event?")) handleDelete(active.id); } : null}
             printMode={printMode}
           />
         )}
@@ -284,15 +300,41 @@ export default function StaffApp() {
         {view === "recipes" && (
           <div className="max-w-none w-full mx-auto py-6 px-5">
             {editingRecipe ?
-              <RecipeEditor recipeKey={editingRecipe === "new" ? null : editingRecipe} recipe={editingRecipe === "new" ? null : RECIPES[editingRecipe]} ING={ING} onSave={saveRecipe} onDelete={isOwner && editingRecipe !== "new" ? () => { deleteRecipe(editingRecipe); setEditingRecipe(null); } : null} onCancel={() => setEditingRecipe(null)} isOwner={isOwner} events={events} /> :
-              <RecipeList RECIPES={RECIPES} customKeys={Object.keys(devData.customRecipes)} onEdit={setEditingRecipe} onNew={() => setEditingRecipe("new")} onDelete={key => { deleteRecipe(key); setEditingRecipe(null); }} isOwner={isOwner} events={events} />
+              <RecipeEditor 
+                recipeKey={editingRecipe === "new" ? null : editingRecipe} 
+                recipe={editingRecipe === "new" ? null : RECIPES[editingRecipe]} 
+                ING={ING} 
+                onSave={canEdit ? saveRecipe : null} 
+                onDelete={canEdit && isOwner && editingRecipe !== "new" ? () => { deleteRecipe(editingRecipe); setEditingRecipe(null); } : null}
+                onCancel={() => setEditingRecipe(null)} 
+                isOwner={isOwner} 
+                events={events}
+                canEdit={canEdit}
+              /> :
+              <RecipeList RECIPES={RECIPES} onEdit={setEditingRecipe} onNew={canEdit ? () => setEditingRecipe("new") : null} isOwner={isOwner} canEdit={canEdit} />
+            }
+          </div>
+        )}
+
+        {view === "prep_recipes" && (
+          <div className="max-w-none w-full mx-auto py-6 px-5">
+            {editingPrepRecipe ?
+              <PrepRecipeEditor 
+                recipeKey={editingPrepRecipe === "new" ? null : editingPrepRecipe} 
+                initialData={editingPrepRecipe === "new" ? null : PREP_RECIPES[editingPrepRecipe]} 
+                onSave={canEdit ? savePrepRecipe : null} 
+                onDelete={canEdit && isOwner && editingPrepRecipe !== "new" ? () => { deletePrepRecipe(editingPrepRecipe); setEditingPrepRecipe(null); } : null}
+                onCancel={() => setEditingPrepRecipe(null)}
+                canEdit={canEdit}
+              /> :
+              <PrepRecipeList PREP_RECIPES={PREP_RECIPES} onEdit={setEditingPrepRecipe} onNew={canEdit ? () => setEditingPrepRecipe("new") : null} isOwner={isOwner} onBulkImport={canEdit ? bulkSavePrepRecipes : null} canEdit={canEdit} />
             }
           </div>
         )}
 
         {view === "ingredients" && (
           <div className="max-w-none w-full mx-auto py-6 px-5">
-            <IngredientManager ING={ING} customKeys={Object.keys(devData.customIngredients || {})} onSave={saveIngredient} onUpdate={updateIngredient} onDelete={deleteIngredient} isOwner={isOwner} RECIPES={RECIPES} />
+            <IngredientManager ING={ING} customKeys={Object.keys(devData.customIngredients || {})} onSave={canEdit ? saveIngredient : null} onUpdate={canEdit ? updateIngredient : null} onDelete={canEdit ? deleteIngredient : null} isOwner={isOwner} RECIPES={RECIPES} canEdit={canEdit} />
           </div>
         )}
 

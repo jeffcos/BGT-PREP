@@ -5,12 +5,14 @@ import { uid } from "../utils/calc";
 
 import { ItemRow } from "../features/prepsheet/ItemRow";
 import { ManualDrawer } from "../features/prepsheet/ManualDrawer";
+import RecipeViewer from "./RecipeViewer";
 
-export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRemoveItem,onAddItems,onDelete,onEditMenu,onEdit,onPrint,printMode}){
+export default function PrepSheet({event,ING,RECIPES,canEdit,onUpdate,onUpdateItem,onRemoveItem,onAddItems,onDelete,onEditMenu,onEdit,onPrint,printMode}){
+  const [activeRecipeItem, setActiveRecipeItem] = useState(null);
   const [collapsed,setCollapsed]=useState({});
   const [showDrawer,setShowDrawer]=useState(false);
   const [activeGroup,setActiveGroup]=useState(null);
-  const [railCollapsed,setRailCollapsed]=useState(false);
+  const [railCollapsed,setRailCollapsed]=useState(window.innerWidth < 1024);
   const catRefs=useRef({});
   const scrollToGroup=g=>{
     setCollapsed(p=>({...p,[g]:false}));
@@ -65,11 +67,11 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
             })}
           </div>
           <div className="flex flex-col gap-2">
-            <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={()=>setShowDrawer(true)}>Add Item</button>
-            <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={onEditMenu}>Edit Menu</button>
-            <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={onEdit}>Edit Event</button>
+            {canEdit && <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={()=>setShowDrawer(true)}>Add Item</button>}
+            {canEdit && <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={onEditMenu}>Edit Menu</button>}
+            {canEdit && <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={onEdit}>Edit Event</button>}
             <button className="w-full px-3.5 py-2.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors border border-[#D4CCC2] bg-transparent text-carbon-300 hover:bg-black/5" onClick={onPrint}>Print</button>
-            <button className="w-full px-3.5 py-2.5 rounded-lg border-[1.5px] border-red bg-red-bg text-red text-xs font-bold cursor-pointer flex items-center justify-center hover:bg-red hover:text-white transition-colors" onClick={onDelete}>Delete Event</button>
+            {canEdit && <button className="w-full px-3.5 py-2.5 rounded-lg border-[1.5px] border-red bg-red-bg text-red text-xs font-bold cursor-pointer flex items-center justify-center hover:bg-red hover:text-white transition-colors" onClick={onDelete}>Delete Event</button>}
           </div>
         </aside>
         
@@ -101,7 +103,7 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
                     {[["Order Ready","orderReadyBy"],["Load Time","loadBy"],["Start Time","startTime"]].map(([lbl,key])=>(
                       <div key={key}>
                         <div className="text-[10px] font-extrabold tracking-widest text-muted uppercase mb-1.5">{lbl}</div>
-                        <TimeSmart value={event[key]||""} onChange={v=>onUpdate({[key]:v})}/>
+                        {canEdit ? <TimeSmart value={event[key]||""} onChange={v=>onUpdate({[key]:v})}/> : <div className="text-sm font-bold pt-1">{fmtTime(event[key])||"—"}</div>}
                       </div>
                     ))}
                   </div>
@@ -109,7 +111,7 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
                     {[["Loaded By","loadDriver","text"],["Return By","returnsDriver","text"]].map(([lbl,key])=>(
                       <div key={key}>
                         <div className="text-[10px] font-extrabold tracking-widest text-muted uppercase mb-1.5">{lbl}</div>
-                        <input className="w-full bg-transparent border-b border-bd pb-1.5 text-xs font-semibold text-carbon-300 placeholder-muted outline-none focus:border-accent" type="text" value={event[key]||""} onChange={e=>onUpdate({[key]:e.target.value})} placeholder="—"/>
+                        <input className="w-full bg-transparent border-b border-bd pb-1.5 text-xs font-semibold text-carbon-300 placeholder-muted outline-none focus:border-accent" type="text" value={event[key]||""} onChange={e=>onUpdate({[key]:e.target.value})} placeholder="—" disabled={!canEdit}/>
                       </div>
                     ))}
                     <div>
@@ -142,7 +144,7 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
           {/* Notes banner */}
           <div className="ps-notes-banner bg-[#FFFBEB] border-2 border-[#F59E0B] rounded-2xl p-4 mb-6 shadow-sm">
             <div className="text-[10px] font-extrabold text-[#B45309] uppercase tracking-widest mb-2 flex items-center gap-2 before:content-['!'] before:bg-[#FEF3C7] before:text-[#92400E] before:w-4 before:h-4 before:flex before:items-center before:justify-center before:rounded-full before:font-black">Event notes &amp; alerts · all staff read</div>
-            <textarea className="w-full bg-transparent border-none text-[13px] text-[#92400E] font-medium leading-relaxed outline-none resize-none placeholder-black/40" rows={3} value={event.notes||""} onChange={e=>onUpdate({notes:e.target.value})} placeholder="Add important notes here — allergies, special requests, client instructions…"/>
+            <textarea className="w-full bg-transparent border-none text-[13px] text-[#92400E] font-medium leading-relaxed outline-none resize-none placeholder-black/40" rows={3} value={event.notes||""} onChange={e=>onUpdate({notes:e.target.value})} placeholder="Add important notes here — allergies, special requests, client instructions…" disabled={!canEdit}/>
           </div>
 
           {/* Menu chips */}
@@ -151,7 +153,7 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
               <div className="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Auto-calculated from menu</div>
               <div className="flex flex-wrap gap-2 items-center">
                 {event.menuSelections.map(s=><span key={s.key} className="text-[11px] font-semibold text-carbon-300 bg-bg px-2 py-1 rounded-md border border-bd">{s.label||(RECIPES[s.key]?.label)||s.key}: {s.qty}</span>)}
-                <button className="text-[11px] font-semibold bg-transparent rounded-full px-2.5 py-0.5 cursor-pointer ml-1 hover:opacity-80 transition-opacity" style={{color:sc.bar,border:`1px solid ${sc.bar}`}} onClick={onEditMenu}>Edit menu →</button>
+                {canEdit && <button className="text-[11px] font-semibold bg-transparent rounded-full px-2.5 py-0.5 cursor-pointer ml-1 hover:opacity-80 transition-opacity" style={{color:sc.bar,border:`1px solid ${sc.bar}`}} onClick={onEditMenu}>Edit menu →</button>}
               </div>
             </div>
           )}
@@ -171,7 +173,8 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
                 </div>
                 {open&&(
                   <div className="bg-white border border-bd rounded-xl overflow-hidden shadow-sm">
-                    <table className="w-full border-collapse">
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse min-w-[750px]">
                       <thead><tr className="text-left text-[10px] font-extrabold tracking-[.1em] text-muted uppercase bg-bg">
                         <th className="py-2.5 px-3 border-b border-bd">Ingredient</th>
                         <th className="py-2.5 px-3 border-b border-bd">QTY</th>
@@ -186,12 +189,15 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
                       <tbody>
                         {items.map(item=>(
                           <ItemRow key={item.id} item={item}
+                            canEdit={canEdit}
                             onUpdate={(patch)=>onUpdateItem(item.id,patch)}
-                            onRemove={()=>onRemoveItem(item.id)}
+                            onRemove={canEdit ? ()=>onRemoveItem(item.id) : null}
+                            onViewRecipe={() => setActiveRecipeItem(item)}
                           />
                         ))}
                       </tbody>
-                    </table>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>
@@ -201,7 +207,7 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
           {event.archived&&(
             <div className="mt-12 pt-8 border-t border-bd">
               <div className="text-lg font-extrabold text-carbon-300 mb-4">Post-Event Notes</div>
-              <textarea className="w-full p-4 rounded-xl border border-bd bg-white text-[13px] outline-none focus:border-accent resize-none" rows={4} value={event.postNotes||""} onChange={e=>onUpdate({postNotes:e.target.value})} placeholder="How did it go? Notes for next time…"/>
+              <textarea className="w-full p-4 rounded-xl border border-bd bg-white text-[13px] outline-none focus:border-accent resize-none" rows={4} value={event.postNotes||""} onChange={e=>onUpdate({postNotes:e.target.value})} placeholder="How did it go? Notes for next time…" disabled={!canEdit}/>
             </div>
           )}
         </main>
@@ -377,7 +383,22 @@ export default function PrepSheet({event,ING,RECIPES,onUpdate,onUpdateItem,onRem
       </div>
       )}
 
-      {showDrawer&&<ManualDrawer event={event} ING={ING} onClose={()=>setShowDrawer(false)} onAdd={items=>{onAddItems(items);setShowDrawer(false);}}/>}
+      {showDrawer && (
+        <ManualDrawer 
+          event={event} 
+          ING={ING} 
+          onClose={() => setShowDrawer(false)} 
+          onAdd={items => { onAddItems(items); setShowDrawer(false); }} 
+        />
+      )}
+
+      {activeRecipeItem && activeRecipeItem.recipeRef && (
+        <RecipeViewer 
+          recipe={activeRecipeItem.recipeRef}
+          targetQty={activeRecipeItem.calculatedQty}
+          onClose={() => setActiveRecipeItem(null)}
+        />
+      )}
     </>
   );
 }
