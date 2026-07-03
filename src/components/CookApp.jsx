@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { useAppContext } from "../context/AppContext";
 import Dashboard from "./Dashboard";
 import PrepSheet from "./PrepSheet";
+import Logo from "./Logo";
 import { PrintModal } from "./modals";
-import { PrepRecipeList } from "../features/manager/index";
+import { PrepRecipeList, RecipeList } from "../features/manager/index";
 import RecipeViewer from "./RecipeViewer";
+import PlateRecipeViewer from "./PlateRecipeViewer";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 
@@ -21,7 +23,11 @@ export default function CookApp({ isAdmin, onExitCookView }) {
 
   const [view, setView] = useState("dashboard");
   const [activeId, setActiveId] = useState(null);
-  const [viewingRecipeId, setViewingRecipeId] = useState(null);
+  
+  // Recipe Stack for nested viewing
+  // stack items: { type: 'prep' | 'plate', id: string }
+  const [recipeStack, setRecipeStack] = useState([]);
+  
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -33,11 +39,8 @@ export default function CookApp({ isAdmin, onExitCookView }) {
       {/* Cook App Header */}
       <header className="absolute top-0 left-0 w-full h-14 bg-white border-b border-bd flex items-center justify-between px-6 z-50">
         <div className="flex items-center gap-8">
-          <div className="font-extrabold text-lg text-carbon-300 flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
-            </div>
-            BGT Cook Station
+          <div className="flex items-center">
+            <Logo onClick={() => setView("dashboard")} className="h-8 w-auto cursor-pointer" />
           </div>
 
           <div className="flex bg-carbon-04 rounded-lg p-1">
@@ -52,6 +55,12 @@ export default function CookApp({ isAdmin, onExitCookView }) {
               className={`px-4 py-1.5 rounded-md text-sm font-bold transition-colors ${view === "prep_recipes" ? "bg-white text-accent shadow-sm" : "text-muted hover:text-carbon-200"}`}
             >
               Prep Recipes
+            </button>
+            <button 
+              onClick={() => setView("plate_recipes")}
+              className={`px-4 py-1.5 rounded-md text-sm font-bold transition-colors ${view === "plate_recipes" ? "bg-white text-accent shadow-sm" : "text-muted hover:text-carbon-200"}`}
+            >
+              Plate Recipes
             </button>
           </div>
         </div>
@@ -139,7 +148,7 @@ export default function CookApp({ isAdmin, onExitCookView }) {
             <h2 className="text-2xl font-extrabold mb-6">Prep Recipes</h2>
             <PrepRecipeList 
               PREP_RECIPES={PREP_RECIPES} 
-              onEdit={setViewingRecipeId} 
+              onEdit={(id) => setRecipeStack([{ type: 'prep', id }])} 
               onNew={null} 
               isOwner={false} 
               onBulkImport={null} 
@@ -147,11 +156,50 @@ export default function CookApp({ isAdmin, onExitCookView }) {
             />
           </div>
         )}
+
+        {view === "plate_recipes" && (
+          <div className="max-w-[1200px] mx-auto py-8 px-6">
+            <h2 className="text-2xl font-extrabold mb-6">Plate Recipes</h2>
+            <RecipeList 
+              RECIPES={RECIPES} 
+              onEdit={(id) => setRecipeStack([{ type: 'plate', id }])} 
+              onNew={null} 
+              isOwner={false} 
+              canEdit={false} 
+            />
+          </div>
+        )}
       </main>
 
-      {viewingRecipeId && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex justify-center items-start pt-10 overflow-y-auto">
-          <RecipeViewer recipe={PREP_RECIPES[viewingRecipeId]} onClose={() => setViewingRecipeId(null)} />
+      {recipeStack.length > 0 && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex justify-center items-start pt-10 overflow-y-auto pb-10">
+          <div className="relative">
+            {recipeStack.length > 1 && (
+              <button 
+                onClick={() => setRecipeStack(prev => prev.slice(0, -1))}
+                className="absolute -top-12 left-0 flex items-center gap-2 text-white hover:text-carbon-50 transition-colors font-bold"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Back to {recipeStack[recipeStack.length - 2].type === 'plate' ? 'Plate Recipe' : 'Prep Recipe'}
+              </button>
+            )}
+            
+            {recipeStack[recipeStack.length - 1].type === 'prep' ? (
+              <RecipeViewer 
+                recipe={PREP_RECIPES[recipeStack[recipeStack.length - 1].id]} 
+                onClose={() => setRecipeStack([])} 
+                PREP_RECIPES={PREP_RECIPES}
+                onOpenSubRecipe={(id) => setRecipeStack(prev => [...prev, { type: 'prep', id }])}
+              />
+            ) : (
+              <PlateRecipeViewer 
+                recipe={RECIPES[recipeStack[recipeStack.length - 1].id]} 
+                onClose={() => setRecipeStack([])} 
+                PREP_RECIPES={PREP_RECIPES}
+                onOpenSubRecipe={(id) => setRecipeStack(prev => [...prev, { type: 'prep', id }])}
+              />
+            )}
+          </div>
         </div>
       )}
 

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-export default function RecipeViewer({ recipe, targetQty, onClose }) {
+export default function RecipeViewer({ recipe, targetQty, onClose, PREP_RECIPES, onOpenSubRecipe }) {
   const [checkedSteps, setCheckedSteps] = useState({});
   const [checkedIngredients, setCheckedIngredients] = useState({});
 
@@ -15,6 +15,13 @@ export default function RecipeViewer({ recipe, targetQty, onClose }) {
 
   const toggleIngredient = (idx) => {
     setCheckedIngredients(prev => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const getPrepRecipeId = (ingName) => {
+    if (!PREP_RECIPES) return null;
+    return Object.keys(PREP_RECIPES).find(
+      key => PREP_RECIPES[key]?.name?.toLowerCase() === ingName?.toLowerCase()
+    );
   };
 
   return (
@@ -108,26 +115,44 @@ export default function RecipeViewer({ recipe, targetQty, onClose }) {
                 const checked = checkedIngredients[idx];
                 const calcQty = ing.qty ? (ing.qty * multiplier) : null;
                 const displayQty = calcQty ? (calcQty % 1 === 0 ? calcQty : calcQty.toFixed(2)) : "—";
+                const prepId = getPrepRecipeId(ing.name);
                 
                 return (
                   <div 
                     key={idx} 
-                    onClick={() => toggleIngredient(idx)}
-                    className={`flex items-center gap-4 p-3 rounded-xl border-2 cursor-pointer transition-all select-none ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
+                    className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 rounded-xl border-2 transition-all ${checked ? "bg-carbon-04 border-carbon-08 opacity-60" : "bg-white border-[#E6E1DC] hover:border-carbon-50 shadow-sm"}`}
                   >
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${checked ? "bg-accent border-accent text-white" : "border-carbon-50 text-transparent"}`}>
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    </div>
-                    <div className="flex-1 min-w-0 flex items-center justify-between">
-                      <div className="flex flex-col">
-                        <span className={`text-[15px] font-bold ${checked ? "text-carbon-100 line-through" : "text-carbon-300"}`}>{ing.name}</span>
-                        {ing.prep && <span className="text-xs font-semibold text-carbon-50 italic">{ing.prep}</span>}
+                    <div 
+                      onClick={() => toggleIngredient(idx)}
+                      className="flex-1 min-w-0 flex items-center justify-between cursor-pointer w-full"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${checked ? "bg-accent border-accent text-white" : "border-carbon-50 text-transparent"}`}>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className={`text-[15px] font-bold ${checked ? "text-carbon-100 line-through" : "text-carbon-300"}`}>{ing.name}</span>
+                          {ing.prep && <span className="text-xs font-semibold text-carbon-50 italic">{ing.prep}</span>}
+                        </div>
                       </div>
-                      <div className="text-right ml-3">
+                      <div className="text-right ml-3 shrink-0">
                         <span className={`text-lg font-extrabold ${checked ? "text-carbon-100" : "text-accent"}`}>{displayQty}</span>
                         <span className={`text-xs font-bold ml-1 ${checked ? "text-carbon-50" : "text-carbon-100"}`}>{ing.unit}</span>
                       </div>
                     </div>
+                    
+                    {prepId && onOpenSubRecipe && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenSubRecipe(prepId);
+                        }}
+                        className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 rounded-lg text-xs font-bold transition-colors w-full sm:w-auto justify-center sm:justify-start"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        View Recipe
+                      </button>
+                    )}
                   </div>
                 );
               })}
