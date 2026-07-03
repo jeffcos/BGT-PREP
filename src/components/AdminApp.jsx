@@ -310,6 +310,7 @@ export default function AdminApp({ onForceCookView }) {
                 recipeKey={editingRecipe === "new" ? null : editingRecipe} 
                 recipe={editingRecipe === "new" ? null : RECIPES[editingRecipe]} 
                 ING={ING} 
+                PREP_RECIPES={PREP_RECIPES}
                 onSave={canEdit ? saveRecipe : null} 
                 onDelete={canEdit && isOwner && editingRecipe !== "new" ? () => { deleteRecipe(editingRecipe); setEditingRecipe(null); } : null}
                 onCancel={() => setEditingRecipe(null)} 
@@ -328,6 +329,8 @@ export default function AdminApp({ onForceCookView }) {
               <PrepRecipeEditor 
                 recipeKey={editingPrepRecipe === "new" ? null : editingPrepRecipe} 
                 initialData={editingPrepRecipe === "new" ? null : PREP_RECIPES[editingPrepRecipe]} 
+                ING={ING}
+                PREP_RECIPES={PREP_RECIPES}
                 onSave={canEdit ? savePrepRecipe : null} 
                 onDelete={canEdit && isOwner && editingPrepRecipe !== "new" ? () => { deletePrepRecipe(editingPrepRecipe); setEditingPrepRecipe(null); } : null}
                 onCancel={() => setEditingPrepRecipe(null)}

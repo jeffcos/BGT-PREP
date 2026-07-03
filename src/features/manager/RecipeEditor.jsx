@@ -3,7 +3,7 @@ import { RECIPE_CATS } from "../../data/constants";
 import { ImageUploader } from "./ImageUploader";
 import { getRecipeImpact } from "./utils";
 
-export function RecipeEditor({ recipeKey, recipe, ING, onSave, onDelete, onCancel, isOwner, events, canEdit = true }) {
+export function RecipeEditor({ recipeKey, recipe, ING, PREP_RECIPES, onSave, onDelete, onCancel, isOwner, events, canEdit = true }) {
   const [label, setLabel] = useState(recipe?.label || "");
   const [cat, setCat] = useState(recipe?.cat || "TACOS");
   const [sw, setSw] = useState(recipe?.servingWord || "serving");
@@ -25,7 +25,10 @@ export function RecipeEditor({ recipeKey, recipe, ING, onSave, onDelete, onCance
     onSave(key, { label, cat, servingWord: sw, image, desc, allergies, notes, ingredients: cleanIngs });
   };
   
-  const ingNames = Object.keys(ING);
+  const ingNames = Array.from(new Set([
+    ...Object.keys(ING || {}), 
+    ...Object.values(PREP_RECIPES || {}).map(r => r.name)
+  ])).filter(Boolean).sort();
   
   return (
     <div>

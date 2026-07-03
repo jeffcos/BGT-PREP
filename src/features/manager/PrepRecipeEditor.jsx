@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { GROUPS, GROUP_ORDER } from "../../data/constants";
 import { ImageUploader } from "./ImageUploader";
 
-export function PrepRecipeEditor({ recipeKey, initialData, onSave, onCancel, onDelete, canEdit = true }) {
+export function PrepRecipeEditor({ recipeKey, initialData, onSave, onCancel, onDelete, canEdit = true, ING = {}, PREP_RECIPES = {} }) {
   const [data, setData] = useState(initialData || {
     name: "",
     group: "PREP",
@@ -19,6 +19,11 @@ export function PrepRecipeEditor({ recipeKey, initialData, onSave, onCancel, onD
   });
 
   const update = (changes) => setData(prev => ({ ...prev, ...changes }));
+
+  const ingNames = Array.from(new Set([
+    ...Object.keys(ING || {}), 
+    ...Object.values(PREP_RECIPES || {}).map(r => r.name)
+  ])).filter(Boolean).sort();
 
   const handleSave = () => {
     if (!data.name.trim()) return alert("Name is required");
@@ -168,7 +173,8 @@ export function PrepRecipeEditor({ recipeKey, initialData, onSave, onCancel, onD
               <div key={idx} className="flex gap-2 items-start bg-carbon-04 p-3 rounded-xl border border-bd">
                 <div className="flex-1 space-y-2">
                   <div className="flex gap-2">
-                    <input type="text" className="flex-1 px-3 py-1.5 border border-bd rounded-lg text-sm font-semibold focus:border-accent outline-none" value={ing.name} onChange={e => updateIngredient(idx, "name", e.target.value)} placeholder="Ingredient Name" disabled={!canEdit}/>
+                    <input list={`il-prep-${idx}`} type="text" className="flex-1 px-3 py-1.5 border border-bd rounded-lg text-sm font-semibold focus:border-accent outline-none" value={ing.name} onChange={e => updateIngredient(idx, "name", e.target.value)} placeholder="Ingredient Name" disabled={!canEdit}/>
+                    <datalist id={`il-prep-${idx}`}>{ingNames.map(n => <option key={n} value={n} />)}</datalist>
                     <input type="number" step="any" className="w-24 px-3 py-1.5 border border-bd rounded-lg text-sm font-semibold focus:border-accent outline-none" value={ing.qty} onChange={e => updateIngredient(idx, "qty", e.target.value)} placeholder="Qty" disabled={!canEdit}/>
                     <input type="text" className="w-24 px-3 py-1.5 border border-bd rounded-lg text-sm font-semibold focus:border-accent outline-none" value={ing.unit} onChange={e => updateIngredient(idx, "unit", e.target.value)} placeholder="Unit" disabled={!canEdit}/>
                   </div>
