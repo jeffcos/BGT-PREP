@@ -180,10 +180,10 @@ export function PrepRecipeEditor({ recipeKey, initialData, onSave, onCancel, onD
                   <div className="flex gap-2">
                     <div className="relative flex-1 flex items-center">
                       <input list={`il-prep-${idx}`} type="text" className={`w-full pl-8 pr-3 py-1.5 border ${notFound ? 'border-red-400 bg-red-50' : 'border-bd bg-white'} rounded-lg text-sm font-semibold focus:border-accent outline-none transition-colors`} value={ing.name} onChange={e => updateIngredient(idx, "name", e.target.value)} placeholder="Ingredient Name" disabled={!canEdit}/>
-                      <div className="absolute left-2.5 flex items-center justify-center pointer-events-none">
-                        {isSubRecipe && <div title="Sub-Recipe" className="w-4 h-4 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></div>}
-                        {isRawIng && !isSubRecipe && <div title="Raw Ingredient" className="w-4 h-4 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg></div>}
-                        {notFound && <div title="Not in system" className="w-4 h-4 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>}
+                      <div className="absolute left-3 flex items-center justify-center pointer-events-none">
+                        {isSubRecipe && <div title="Sub-Recipe" className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm"></div>}
+                        {isRawIng && !isSubRecipe && <div title="Raw Ingredient" className="w-2.5 h-2.5 rounded-full bg-green-500 shadow-sm"></div>}
+                        {notFound && <div title="Not in system" className="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow-sm"></div>}
                       </div>
                     </div>
                     <datalist id={`il-prep-${idx}`}>{ingNames.map(n => <option key={n} value={n} />)}</datalist>
