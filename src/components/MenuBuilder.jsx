@@ -3,7 +3,7 @@ import { GROUPS, GROUP_ORDER, RECIPE_CATS, RCAT_COLORS } from "../data/constants
 import { calcPrepList } from "../utils/calc";
 import StepRail from "./StepRail";
 
-export default function MenuBuilder({event,RECIPES,ING,onApply,onSkip,onBack}){
+export default function MenuBuilder({event,RECIPES,ING,PREP_RECIPES,onApply,onSkip,onBack}){
   const [qtys,setQtys]=useState(()=>{
     const init={};
     (event.menuSelections||[]).forEach(s=>{init[s.key]=s.qty;});
@@ -54,7 +54,7 @@ export default function MenuBuilder({event,RECIPES,ING,onApply,onSkip,onBack}){
       ingNotes:ingNotes[key]||{}
     })),[qtys,dishNotes,ingNotes,RECIPES]);
 
-  const calcResults=useMemo(()=>calcPrepList(selections,ING,RECIPES),[selections,ING,RECIPES]);
+  const calcResults=useMemo(()=>calcPrepList(selections,ING,RECIPES,PREP_RECIPES),[selections,ING,RECIPES,PREP_RECIPES]);
 
   // Group calc results by GROUP_ORDER
   const calcByGroup=useMemo(()=>{

@@ -5,7 +5,9 @@ export function calcPrepList(selections, ING, ALLRECIPES, PREP_RECIPES) {
     if (!qty||qty<=0) return;
     const recipe = allRecipes[key]; if (!recipe) return;
     recipe.ingredients.forEach(ing => {
-      const cfg = ING[ing.name]; if (!cfg) return;
+      const isPrep = PREP_RECIPES && PREP_RECIPES[ing.name];
+      const cfg = ING[ing.name]; 
+      if (!cfg && !isPrep) return;
       const ingNote = (ingNotes && ingNotes[ing.name]) || "";
       const variation = [notes, ingNote].filter(Boolean).join(" - ");
       const hash = variation ? `${ing.name}___MOD___${variation}` : ing.name;

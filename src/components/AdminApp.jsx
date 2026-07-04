@@ -254,8 +254,8 @@ export default function AdminApp({ onForceCookView }) {
         )}
 
         {view === "menu" && active && (
-          <MenuBuilder event={active} RECIPES={RECIPES} ING={ING}
-            onApply={(sel, items) => { setPendingSelections(sel); setPendingCalcItems(items); setView("review"); }}
+          <MenuBuilder event={active} RECIPES={RECIPES} ING={ING} PREP_RECIPES={PREP_RECIPES}
+            onApply={async (selections, prepList) => { setPendingSelections(selections); setPendingCalcItems(prepList); setView("review"); }}
             onSkip={() => setView("sheet")}
             onBack={() => setView("create")}
           />
