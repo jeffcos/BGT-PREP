@@ -153,12 +153,12 @@ export default function MenuBuilder({event,RECIPES,ING,PREP_RECIPES,onApply,onSk
                             <input value={dishNotes[key]||""} onChange={e=>setDishNotes(p=>({...p,[key]:e.target.value}))} placeholder="Dish note…" className="w-full border border-carbon-12 rounded-[5px] px-2 py-1 text-[11px] text-carbon-300 bg-white outline-none focus:border-[#E08A75]" onClick={e=>e.stopPropagation()}/>
                           ):<span/>}
                           <div className="flex items-center gap-1.5 justify-end">
-                            <button className="w-7 h-7 border border-carbon-20 rounded-md bg-white cursor-pointer text-sm text-carbon-50 flex items-center justify-center font-bold shrink-0 hover:border-carbon-50 transition-colors" onClick={()=>adj(key,-1)}>−</button>
+                            <button tabIndex={-1} className="w-7 h-7 border border-carbon-20 rounded-md bg-white cursor-pointer text-sm text-carbon-50 flex items-center justify-center font-bold shrink-0 hover:border-carbon-50 transition-colors" onClick={()=>adj(key,-1)}>−</button>
                             <input value={q} placeholder="0" onChange={e=>setQty(key,e.target.value)} className={`w-14 px-2 py-1 rounded-md text-sm font-bold text-center outline-none ${isSelected?"border border-[#E08A75] bg-white text-[#A3503B] shadow-[0_0_0_1px_#E08A75_inset]":"border border-carbon-20 bg-white text-carbon-300"}`}/>
-                            <button className="w-7 h-7 border border-carbon-20 rounded-md bg-white cursor-pointer text-sm text-carbon-50 flex items-center justify-center font-bold shrink-0 hover:border-carbon-50 transition-colors" onClick={()=>adj(key,1)}>+</button>
+                            <button tabIndex={-1} className="w-7 h-7 border border-carbon-20 rounded-md bg-white cursor-pointer text-sm text-carbon-50 flex items-center justify-center font-bold shrink-0 hover:border-carbon-50 transition-colors" onClick={()=>adj(key,1)}>+</button>
                           </div>
                           {isSelected?(
-                            <button onClick={()=>setExpanded(p=>({...p,[key]:!p[key]}))} className={`w-6 h-6 border border-carbon-12 rounded-[5px] bg-white cursor-pointer text-[10px] text-carbon-50 flex items-center justify-center transition-transform hover:bg-black/5 ${isExpanded?"rotate-180":""}`}>▾</button>
+                            <button tabIndex={-1} onClick={()=>setExpanded(p=>({...p,[key]:!p[key]}))} className={`w-6 h-6 border border-carbon-12 rounded-[5px] bg-white cursor-pointer text-[10px] text-carbon-50 flex items-center justify-center transition-transform hover:bg-black/5 ${isExpanded?"rotate-180":""}`}>▾</button>
                           ):<span/>}
                         </div>
                         {isSelected&&isExpanded&&(
