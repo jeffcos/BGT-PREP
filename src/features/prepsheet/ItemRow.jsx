@@ -7,7 +7,7 @@ export function ItemRow({ item, canEdit = true, onUpdate, onRemove, onViewRecipe
     <tr className="border-b border-carbon-08 print:border-b print:border-[#E6E1DC] group hover:bg-black/5 transition-colors">
       <td className="py-2 px-3 align-middle print:py-1 print:px-1">
         <div className="text-[13px] font-bold text-carbon-300 print:text-[#1A1714] print:text-xs">{item.name}</div>
-        {item.fromMenu && !editing && <div className="text-[9px] font-bold text-[#F59E0B] uppercase tracking-widest mt-0.5 print:hidden">from menu</div>}
+        {!item.fromMenu && <div className="text-[9px] font-bold text-[#10B981] uppercase tracking-widest mt-0.5 print:hidden">Manual Add</div>}
         {item.variation && <div className="text-[10px] italic font-semibold text-carbon-50 mt-0.5 bg-black/5 px-1.5 py-0.5 rounded-sm inline-block print:bg-transparent print:p-0 print:text-[#54453A]">{item.variation}</div>}
         {item.isPrepRecipe && (
           <button 
