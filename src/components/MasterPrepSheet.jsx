@@ -160,13 +160,11 @@ export default function MasterPrepSheet({ events, PREP_RECIPES, ops, canEdit }) 
                               </td>
                               <td className="px-4 py-4 text-center">
                                 <div className="flex items-center justify-center gap-2">
-                                  {targetDate > new Date().toISOString().split("T")[0] && (
-                                    <button 
-                                      className="px-2 py-1 bg-white border border-bd rounded text-[10px] font-bold text-carbon-200 hover:bg-carbon-08"
-                                      onClick={() => shiftDate(item, -1)}
-                                      title="Move to Yesterday"
-                                    >‹ Prev</button>
-                                  )}
+                                  <button 
+                                    className="px-2 py-1 bg-white border border-bd rounded text-[10px] font-bold text-carbon-200 hover:bg-carbon-08"
+                                    onClick={() => shiftDate(item, -1)}
+                                    title="Move to Yesterday"
+                                  >‹ Prev</button>
                                   <button 
                                     className="px-2 py-1 bg-white border border-bd rounded text-[10px] font-bold text-carbon-200 hover:bg-carbon-08"
                                     onClick={() => shiftDate(item, 1)}
