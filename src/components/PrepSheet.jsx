@@ -336,8 +336,8 @@ export default function PrepSheet({event,ING,RECIPES,canEdit,onUpdate,onUpdateIt
             <div className="text-xs text-[#92400E] font-medium leading-relaxed">{event.notes}</div>
           </div>
         )}
-        <div className="text-sm font-extrabold uppercase tracking-widest text-[#1A1714] border-b border-[#1A1714] pb-2 mb-4 mt-6">Ingredient Quantities Per Dish</div>
-        <div className="grid grid-cols-1 gap-4">
+        <div className="text-xs font-extrabold uppercase tracking-widest text-[#1A1714] border-b border-[#1A1714] pb-1 mb-2 mt-4">Ingredient Quantities Per Dish</div>
+        <div className="grid grid-cols-1 gap-2">
           {(event.menuSelections||[]).map(({key,qty,notes,ingNotes})=>{
             const recipe=RECIPES[key]; if(!recipe)return null;
             const ings=recipe.ingredients.filter(i=>ING[i.name]).map(i=>{
@@ -346,32 +346,32 @@ export default function PrepSheet({event,ING,RECIPES,canEdit,onUpdate,onUpdateIt
               return{name:i.name,qty:amount,unit:cfg.unit,container:cfg.container||"",note:(ingNotes||{})[i.name]||""};
             });
             return(
-              <div key={key} className="border border-[#D4CCC2] rounded-lg overflow-hidden flex flex-col mb-4 break-inside-avoid">
-                <div className="flex justify-between items-center px-3 py-2 text-white" style={{background:RCAT_COLORS[recipe.cat]||"#374151"}}>
-                  <span className="text-[13px] font-bold leading-tight">{recipe.label}</span>
-                  <span className="text-[11px] font-extrabold opacity-90 tracking-wide uppercase bg-black/20 px-2 py-0.5 rounded-full">{qty} {recipe.servingWord}{qty!==1?"s":""}</span>
+              <div key={key} className="border border-[#D4CCC2] rounded-lg overflow-hidden flex flex-col mb-2 break-inside-avoid">
+                <div className="flex justify-between items-center px-2 py-1 text-white" style={{background:RCAT_COLORS[recipe.cat]||"#374151"}}>
+                  <span className="text-[12px] font-bold leading-tight">{recipe.label}</span>
+                  <span className="text-[10px] font-extrabold opacity-90 tracking-wide uppercase bg-black/20 px-1.5 py-0.5 rounded-full">{qty} {recipe.servingWord}{qty!==1?"s":""}</span>
                 </div>
                 {notes?.trim()&&(
-                  <div className="text-[9px] py-1 px-2.5 bg-[#FFFBEB] border-b border-[#F0B429] italic text-[#92400E]">
+                  <div className="text-[9px] py-0.5 px-2 bg-[#FFFBEB] border-b border-[#F0B429] italic text-[#92400E]">
                     {notes}
                   </div>
                 )}
-                <table className="w-full border-collapse text-[10px]">
+                <table className="w-full border-collapse text-[9px] leading-tight">
                   <thead><tr>
-                    <th className="text-left text-[9px] font-extrabold tracking-[.1em] text-[#A39991] uppercase p-1 border-b border-[#E6E1DC]">INGREDIENT</th>
-                    <th className="text-center text-[9px] font-extrabold tracking-[.1em] text-[#A39991] uppercase p-1 border-b border-[#E6E1DC]">QTY</th>
-                    <th className="text-center text-[9px] font-extrabold tracking-[.1em] text-[#A39991] uppercase p-1 border-b border-[#E6E1DC]">UNIT</th>
-                    <th className="text-left text-[9px] font-extrabold tracking-[.1em] text-[#A39991] uppercase p-1 border-b border-[#E6E1DC]">CONTAINER</th>
-                    <th className="text-left text-[9px] font-extrabold tracking-[.1em] text-[#A39991] uppercase p-1 border-b border-[#E6E1DC]">NOTES</th>
+                    <th className="text-left font-extrabold tracking-[.1em] text-[#A39991] uppercase py-0.5 px-1 border-b border-[#E6E1DC]">INGREDIENT</th>
+                    <th className="text-center font-extrabold tracking-[.1em] text-[#A39991] uppercase py-0.5 px-1 border-b border-[#E6E1DC]">QTY</th>
+                    <th className="text-center font-extrabold tracking-[.1em] text-[#A39991] uppercase py-0.5 px-1 border-b border-[#E6E1DC]">UNIT</th>
+                    <th className="text-left font-extrabold tracking-[.1em] text-[#A39991] uppercase py-0.5 px-1 border-b border-[#E6E1DC]">CONTAINER</th>
+                    <th className="text-left font-extrabold tracking-[.1em] text-[#A39991] uppercase py-0.5 px-1 border-b border-[#E6E1DC]">NOTES</th>
                   </tr></thead>
                   <tbody>
                     {ings.map(i=>(
                       <tr key={i.name}>
-                        <td className="text-left font-bold text-[#1A1714] p-1 border-b border-[#E6E1DC]">{i.name}</td>
-                        <td className="text-center font-bold text-[#1A1714] p-1 border-b border-[#E6E1DC]">{i.qty}</td>
-                        <td className="text-center text-[#54453A] p-1 border-b border-[#E6E1DC]">{i.unit}</td>
-                        <td className="text-left text-[#54453A] p-1 border-b border-[#E6E1DC]">{i.container||"—"}</td>
-                        <td className="text-left italic text-[#54453A] p-1 border-b border-[#E6E1DC]">{i.note||""}</td>
+                        <td className="text-left font-bold text-[#1A1714] py-0.5 px-1 border-b border-[#E6E1DC]">{i.name}</td>
+                        <td className="text-center font-bold text-[#1A1714] py-0.5 px-1 border-b border-[#E6E1DC]">{i.qty}</td>
+                        <td className="text-center text-[#54453A] py-0.5 px-1 border-b border-[#E6E1DC]">{i.unit}</td>
+                        <td className="text-left text-[#54453A] py-0.5 px-1 border-b border-[#E6E1DC]">{i.container||"—"}</td>
+                        <td className="text-left italic text-[#54453A] py-0.5 px-1 border-b border-[#E6E1DC]">{i.note||""}</td>
                       </tr>
                     ))}
                   </tbody>
