@@ -57,6 +57,12 @@ export default function MasterPrepSheet({ events, PREP_RECIPES, ops, canEdit }) 
   const totalMinutes = masterList.reduce((sum, item) => sum + (item.prepTimeMinutes || 0), 0);
   const estHours = (totalMinutes / 60).toFixed(1);
 
+  // Get today's date in YYYY-MM-DD string localized to the user's timezone
+  const todayStr = useMemo(() => {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  }, []);
+
   return (
     <div className="flex flex-col h-full bg-surface">
       <div className="px-8 py-6 bg-white border-b border-bd flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
@@ -160,11 +166,13 @@ export default function MasterPrepSheet({ events, PREP_RECIPES, ops, canEdit }) 
                               </td>
                               <td className="px-4 py-4 text-center">
                                 <div className="flex items-center justify-center gap-2">
-                                  <button 
-                                    className="px-2 py-1 bg-white border border-bd rounded text-[10px] font-bold text-carbon-200 hover:bg-carbon-08"
-                                    onClick={() => shiftDate(item, -1)}
-                                    title="Move to Yesterday"
-                                  >‹ Prev</button>
+                                  {targetDate > todayStr && (
+                                    <button 
+                                      className="px-2 py-1 bg-white border border-bd rounded text-[10px] font-bold text-carbon-200 hover:bg-carbon-08"
+                                      onClick={() => shiftDate(item, -1)}
+                                      title="Move to Yesterday"
+                                    >‹ Prev</button>
+                                  )}
                                   <button 
                                     className="px-2 py-1 bg-white border border-bd rounded text-[10px] font-bold text-carbon-200 hover:bg-carbon-08"
                                     onClick={() => shiftDate(item, 1)}
