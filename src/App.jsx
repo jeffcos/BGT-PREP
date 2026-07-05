@@ -4,6 +4,8 @@ import './index.css';
 import LoginScreen from './components/LoginScreen';
 import AdminApp from './components/AdminApp';
 import CookApp from './components/CookApp';
+import ErrorBoundary from './components/ErrorBoundary';
+import { ToastProvider } from './components/Toast';
 
 function Main() {
   const { user, userProfile } = useAppContext();
@@ -29,8 +31,12 @@ function Main() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <Main />
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <ToastProvider>
+          <Main />
+        </ToastProvider>
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

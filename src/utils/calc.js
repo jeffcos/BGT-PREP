@@ -12,7 +12,7 @@ export function calcPrepList(selections, ING, ALLRECIPES, PREP_RECIPES) {
       const variation = [notes, ingNote].filter(Boolean).join(" - ");
       const hash = variation ? `${ing.name}___MOD___${variation}` : ing.name;
 
-      if (PREP_RECIPES[ing.name]) {
+      if (PREP_RECIPES && PREP_RECIPES[ing.name]) {
         if (!prepTotals[hash]) prepTotals[hash] = { name: ing.name, variation, oz: 0, ea: 0 };
         if ("ea" in ing) prepTotals[hash].ea += ing.ea * qty;
         else prepTotals[hash].oz += (ing.oz || 0) * qty;

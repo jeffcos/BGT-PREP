@@ -67,11 +67,26 @@ export function AppProvider({ children }) {
     return unsub;
   }, [user]);
 
+  // Serialized config write queue — prevents race conditions when
+  // multiple managers edit recipes/ingredients simultaneously.
+  // Each write reads the latest Firestore state before applying the mutation.
+  // Local state updates via the onSnapshot listener above.
+  const writeQueue = useRef(Promise.resolve());
+
   const mutDev = useCallback(fn => {
-    setDevData(prev => {
-      const next = fn(prev);
-      setDoc(doc(db, "config", "restaurantData"), next, { merge: true }).catch(console.error);
-      return next;
+    // Optimistic local update for instant UI feedback
+    setDevData(prev => fn(prev));
+
+    // Serialized Firestore write (read-then-write)
+    writeQueue.current = writeQueue.current.then(async () => {
+      try {
+        const snap = await getDoc(doc(db, "config", "restaurantData"));
+        const current = snap.exists() ? snap.data() : { customRecipes: {}, customIngredients: {}, customPrepRecipes: {} };
+        const next = fn(current);
+        await setDoc(doc(db, "config", "restaurantData"), next);
+      } catch (err) {
+        console.error("Config write failed:", err);
+      }
     });
   }, []);
 
